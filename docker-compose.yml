@@ -1,0 +1,56 @@
+version: "3.8"
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: compiler-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    networks:
+      - compiler-network
+
+  python-runner:
+    build:
+      context: ./runners/python
+      dockerfile: Dockerfile
+    container_name: python-runner
+    networks:
+      - compiler-network
+    restart: unless-stopped
+
+  java-runner:
+    build:
+      context: ./runners/java
+      dockerfile: Dockerfile
+    container_name: java-runner
+    networks:
+      - compiler-network
+    restart: unless-stopped
+
+  cpp-runner:
+    build:
+      context: ./runners/cpp
+      dockerfile: Dockerfile
+    container_name: cpp-runner
+    networks:
+      - compiler-network
+    restart: unless-stopped
+
+  js-runner:
+    build:
+      context: ./runners/js
+      dockerfile: Dockerfile
+    container_name: js-runner
+    networks:
+      - compiler-network
+    restart: unless-stopped
+
+volumes:
+  redis_data:
+
+networks:
+  compiler-network:
+    driver: bridge
